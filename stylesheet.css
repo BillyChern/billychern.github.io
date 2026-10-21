@@ -1,3 +1,10 @@
+/* Stop iPhone Safari (and other mobile browsers) from inflating text in the table layout */
+html {
+  -webkit-text-size-adjust: 100%;
+  -moz-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* latin-ext */
 @font-face {
   font-family: 'Lato';
@@ -446,4 +453,48 @@ html.lightbox-open body {
   .showcase-cell { display: block; width: 100% !important; box-sizing: border-box; padding: 0 16px 8px !important; }
   .clips { gap: 18px; }
   .lightbox { padding: 64px 10px 24px; }
+}
+
+/* ---- small utilities ---- */
+.nowrap { white-space: nowrap; }
+.logo-top { padding-top: 28px !important; }
+
+/* ---- News: older items folded ---- */
+.older-news { margin: 2px 0 0; }
+.older-news > summary { margin-left: 40px; }
+.older-news > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #1772d0;
+  font-size: 14px;
+  list-style: none;
+  padding: 4px 0;
+}
+.older-news > summary::-webkit-details-marker { display: none; }
+.older-news > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .15s ease;
+  margin-right: 2px;
+}
+.older-news[open] > summary::before { transform: rotate(45deg); }
+.older-news > summary:hover { color: #f09228; }
+.older-news > summary:focus-visible { outline: 2px solid #1772d0; outline-offset: 3px; border-radius: 3px; }
+.older-news[open] > summary { margin-bottom: 4px; }
+.older-news .when-open, .older-news[open] .when-closed { display: none; }
+.older-news[open] .when-open { display: inline; }
+.older-news > ul { margin: 0; }
+@media (max-width: 640px) {
+  .older-news > summary { margin-left: 18px; }
+  .older-news > summary { font-size: 15px; padding: 8px 0; }
+  .logo-top { padding-top: 18px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .older-news > summary::before { transition: none; }
 }
