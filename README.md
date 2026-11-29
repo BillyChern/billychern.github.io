@@ -1,4 +1,4 @@
-# Shi (Billy) Chen's Personal Homepage
+# Shi Chen's Personal Homepage
 
 A world-class academic homepage showcasing research, entrepreneurial experience, and achievements. **Ready to deploy!**
 

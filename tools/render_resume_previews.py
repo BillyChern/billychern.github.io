@@ -12,6 +12,7 @@ Re-run it whenever either PDF changes so the page never drifts from the files.
 from __future__ import annotations
 
 import html
+import hashlib
 import io
 import os
 import re
@@ -25,16 +26,16 @@ OUT_DIR = ROOT / "images" / "resume"
 PAGE = ROOT / "resume.html"
 WIDTHS = (1000, 1700)          # 1x and 2x for an ~820 px wide sheet
 VERSIONS = [
-    {"id": "two-page", "label": "Two-page", "pdf": "data/Shi_Chen_Resume.pdf",
+    {"id": "two-page", "label": "Two page", "pdf": "data/Shi_Chen_Resume.pdf",
      "download": "Shi_Chen_Resume.pdf"},
-    {"id": "one-page", "label": "One-page", "pdf": "data/Shi_Chen_Resume_1page.pdf",
+    {"id": "one-page", "label": "One page", "pdf": "data/Shi_Chen_Resume_1page.pdf",
      "download": "Shi_Chen_Resume_1page.pdf"},
 ]
 BEGIN, END = "<!-- BEGIN generated: resume viewer -->", "<!-- END generated: resume viewer -->"
 DL_BEGIN, DL_END = "<!-- BEGIN generated: downloads -->", "<!-- END generated: downloads -->"
 DOWNLOADS = [  # (label, pdf, saved file name)
-    ("Resume, two-page", "data/Shi_Chen_Resume.pdf", "Shi_Chen_Resume.pdf"),
-    ("Resume, one-page", "data/Shi_Chen_Resume_1page.pdf", "Shi_Chen_Resume_1page.pdf"),
+    ("Resume, two page", "data/Shi_Chen_Resume.pdf", "Shi_Chen_Resume.pdf"),
+    ("Resume, one page", "data/Shi_Chen_Resume_1page.pdf", "Shi_Chen_Resume_1page.pdf"),
     ("Curriculum vitae", "data/Shi_Chen_CV.pdf", "Shi_Chen_CV.pdf"),
 ]
 FILE_ICON = ('<svg class="file" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h16l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" '
@@ -50,7 +51,7 @@ def downloads_block() -> str:
         n = len(pymupdf.open(ROOT / pdf))
         kb = round(os.path.getsize(ROOT / pdf) / 1024)
         cards.append(f'  <a class="dl" href="{pdf}" download="{name}">{FILE_ICON}'
-                     f'<span><span class="name">{label}</span><span class="sub">{n} {"page" if n == 1 else "pages"} · PDF, {kb} KB</span></span>{ARROW}</a>')
+                     f'<span><span class="name">{label}</span><span class="sub">{n} {"page" if n == 1 else "pages"}, PDF, {kb} KB</span></span>{ARROW}</a>')
     return DL_BEGIN + '\n<div class="dl-grid">\n' + "\n".join(cards) + "\n</div>\n" + DL_END
 
 
@@ -58,6 +59,7 @@ def render(version: dict) -> str:
     doc = pymupdf.open(ROOT / version["pdf"])
     n = len(doc)
     size_kb = round(os.path.getsize(ROOT / version["pdf"]) / 1024)
+    revision = hashlib.sha256((ROOT / version["pdf"]).read_bytes()).hexdigest()[:12]
     sheets = []
     for i, page in enumerate(doc, start=1):
         w_pt, h_pt = page.rect.width, page.rect.height
@@ -67,7 +69,7 @@ def render(version: dict) -> str:
             img = Image.open(io.BytesIO(pix.tobytes("png")))
             name = f"{version['id']}-p{i}-{w}.webp"
             img.save(OUT_DIR / name, "WEBP", quality=92, method=6)
-            srcs.append((f"images/resume/{name}", w))
+            srcs.append((f"images/resume/{name}?v={revision}", w))
         links = []
         for link in page.get_links():
             uri = link.get("uri")
@@ -77,15 +79,18 @@ def render(version: dict) -> str:
             style = (f"left:{r.x0 / w_pt * 100:.3f}%;top:{r.y0 / h_pt * 100:.3f}%;"
                      f"width:{r.width / w_pt * 100:.3f}%;height:{r.height / h_pt * 100:.3f}%")
             ext = "" if uri.startswith("mailto:") else ' target="_blank" rel="noopener"'
+            label = ("GitHub" if uri == "https://github.com/BillyChern" else
+                     "LinkedIn" if uri.rstrip("/") == "https://www.linkedin.com/in/shibillychen" else
+                     uri.replace("mailto:", "Email "))
             links.append(f'<a class="hotspot" href="{html.escape(uri)}"{ext} style="{style}" '
-                         f'aria-label="{html.escape(uri.replace("mailto:", "Email "))}"></a>')
+                         f'aria-label="{html.escape(label)}"></a>')
         srcset = ", ".join(f"{s} {w}w" for s, w in srcs)
         loading = "eager" if i == 1 else "lazy"
         sheets.append(
             f'<figure class="sheet" style="aspect-ratio:{w_pt:.0f}/{h_pt:.0f}">\n'
             f'  <img src="{srcs[0][0]}" srcset="{srcset}" sizes="(max-width: 880px) 96vw, 820px" '
             f'width="{WIDTHS[0]}" height="{round(WIDTHS[0] * h_pt / w_pt)}" loading="{loading}" decoding="async" '
-            f'alt="{version["label"]} resume of Shi (Billy) Chen, page {i} of {n}">\n'
+            f'alt="{version["label"]} resume of Shi Chen, page {i} of {n}">\n'
             + "".join(f"  {a}\n" for a in links) +
             f'  <figcaption>Page {i} of {n}</figcaption>\n</figure>')
     return (f'<section class="version" id="panel-{version["id"]}" role="tabpanel" aria-labelledby="tab-{version["id"]}" '
