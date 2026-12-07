@@ -26,16 +26,16 @@ OUT_DIR = ROOT / "images" / "resume"
 PAGE = ROOT / "resume.html"
 WIDTHS = (1000, 1700)          # 1x and 2x for an ~820 px wide sheet
 VERSIONS = [
-    {"id": "two-page", "label": "Two page", "pdf": "data/Shi_Chen_Resume.pdf",
-     "download": "Shi_Chen_Resume.pdf"},
     {"id": "one-page", "label": "One page", "pdf": "data/Shi_Chen_Resume_1page.pdf",
      "download": "Shi_Chen_Resume_1page.pdf"},
+    {"id": "two-page", "label": "Two page", "pdf": "data/Shi_Chen_Resume.pdf",
+     "download": "Shi_Chen_Resume.pdf"},
 ]
 BEGIN, END = "<!-- BEGIN generated: resume viewer -->", "<!-- END generated: resume viewer -->"
 DL_BEGIN, DL_END = "<!-- BEGIN generated: downloads -->", "<!-- END generated: downloads -->"
 DOWNLOADS = [  # (label, pdf, saved file name)
-    ("Resume, two page", "data/Shi_Chen_Resume.pdf", "Shi_Chen_Resume.pdf"),
     ("Resume, one page", "data/Shi_Chen_Resume_1page.pdf", "Shi_Chen_Resume_1page.pdf"),
+    ("Resume, two page", "data/Shi_Chen_Resume.pdf", "Shi_Chen_Resume.pdf"),
     ("Curriculum vitae", "data/Shi_Chen_CV.pdf", "Shi_Chen_CV.pdf"),
 ]
 FILE_ICON = ('<svg class="file" viewBox="0 0 30 36" aria-hidden="true"><path d="M3 1h16l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" '
